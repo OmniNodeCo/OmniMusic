@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-const INVIDIOUS = "https://inv.nadeko.net";
+const PIPED = "https://pipedapi.kavin.rocks";
 
 export default function App() {
   const [query, setQuery] = useState("");
@@ -12,9 +12,13 @@ export default function App() {
     if (!query.trim()) return;
     setLoading(true);
     try {
-      const res = await fetch(`${INVIDIOUS}/api/v1/search?q=${encodeURIComponent(query)}&type=video`);
+      const res = await fetch(`${PIPED}/search?q=${encodeURIComponent(query)}&filter=videos`);
       const data = await res.json();
-      setResults((data || []).slice(0, 20));
+      const items = (data.items || []).map((it) => {
+        const id = (it.url || "").match(/v=([^&]+)/)?.[1];
+        return { videoId: id, title: it.title, author: it.uploaderName, thumbnail: it.thumbnail };
+      }).filter((it) => it.videoId);
+      setResults(items.slice(0, 20));
     } catch (e) {
       setResults([]);
     } finally {
@@ -43,7 +47,7 @@ export default function App() {
           {loading && <p>Loading...</p>}
           {results.map((r) => (
             <div key={r.videoId} className="result" onClick={() => setVideoId(r.videoId)}>
-              <img src={r.videoThumbnails?.[0]?.url} alt="" />
+              <img src={r.thumbnail} alt="" />
               <div>
                 <div className="title">{r.title}</div>
                 <div className="author">{r.author}</div>
