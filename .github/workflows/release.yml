@@ -13,16 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download latest green build artifact
+      - name: Download all build artifacts
         uses: dawidd6/action-download-artifact@v6
         with:
           workflow: build.yml
-          name: dist-electron
           run_id: ${{ github.event.workflow_run.id }}
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: Release ${{ github.run_number }}
-          files: dist-electron/**/*
+          files: |
+            dist-win/**
+            dist-mac/**
+            dist-linux/**
           generate_release_notes: true
