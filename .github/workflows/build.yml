@@ -15,13 +15,13 @@ jobs:
         include:
           - os: windows-latest
             artifact: dist-win
-            target: win nsis
+            target: --win nsis
           - os: macos-latest
             artifact: dist-mac
-            target: mac dmg
+            target: --mac dmg
           - os: ubuntu-latest
             artifact: dist-linux
-            target: linux AppImage
+            target: --linux AppImage
     runs-on: ${{ matrix.os }}
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
