@@ -17,7 +17,7 @@ jobs:
           - os: windows-latest
             artifact: dist-win
             target: --win nsis
-          - os: macos-latest
+          - os: macos-14
             artifact: dist-mac
             target: --mac dmg
           - os: ubuntu-latest
