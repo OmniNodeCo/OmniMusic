@@ -1,23 +1,50 @@
-name: Release
+name: Build and Release
 
 on:
-  workflow_run:
-    workflows: ["Build"]
-    types: [completed]
+  push:
     branches: [main, master]
   workflow_dispatch:
 
 jobs:
-  release:
-    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
-    runs-on: ubuntu-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: dist-win
+            target: --win nsis
+          - os: macos-latest
+            artifact: dist-mac
+            target: --mac dmg
+          - os: ubuntu-latest
+            artifact: dist-linux
+            target: --linux AppImage
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
       - uses: actions/checkout@v4
-      - name: Download all build artifacts
-        uses: dawidd6/action-download-artifact@v6
+      - uses: actions/setup-node@v4
         with:
-          workflow: build.yml
-          run_id: ${{ github.event.workflow_run.id }}
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node node_modules/electron-builder/cli.js ${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist-electron/
+          retention-days: 30
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
           path: artifacts
       - name: Create release
         uses: softprops/action-gh-release@v2
